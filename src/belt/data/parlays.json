@@ -167,6 +167,40 @@
         {"member": "Cody Buckingham", "pick": "Jets/Chargers over 42.5", "odds": 100, "result": "W"},
         {"member": "Colton Dyches", "pick": "Buccaneers/Lions over 47.5", "odds": -104, "result": "W"}
       ]
+    },
+    {
+      "season": 2026,
+      "week": 13,
+      "lsp": "Cody Buckingham",
+      "category": "College football conference champions",
+      "payout": null,
+      "legs": [
+        {"member": "Cody Buckingham", "pick": "Utah wins Big 12", "odds": null, "result": "W"},
+        {"member": "Derek Parry", "pick": "Boise State wins Pac-12", "odds": null, "result": "W"},
+        {"member": "Colton Dyches", "pick": "Georgia wins SEC", "odds": null, "result": "W"},
+        {"member": "Tate hathaway", "pick": "UTSA wins American", "odds": null, "result": "W"},
+        {"member": "Anthony Naranjo", "pick": "Louisiana Tech wins Sun Belt", "odds": null, "result": "L"},
+        {"member": "Dustin Vicchrilli", "pick": "Liberty wins Conference USA", "odds": null, "result": "L"},
+        {"member": "Taylor Basso", "pick": "Indiana wins Big Ten", "odds": null, "result": "W"},
+        {"member": "Jasper Bowser", "pick": "New Mexico wins Mountain West", "odds": null, "result": "W"}
+      ]
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "lsp": "Derek Parry",
+      "category": "Anytime TD",
+      "payout": null,
+      "legs": [
+        {"member": "Colton Dyches", "pick": "Jonah Coleman anytime TD", "odds": -123, "result": null},
+        {"member": "Derek Parry", "pick": "Kenneth Walker III anytime TD", "odds": -172, "result": null},
+        {"member": "Dustin Vicchrilli", "pick": "Chuba Hubbard anytime TD", "odds": -181, "result": null},
+        {"member": "Tate hathaway", "pick": "Jordan Mason anytime TD", "odds": 208, "result": null},
+        {"member": "Taylor Basso", "pick": "James Cook anytime TD", "odds": -136, "result": null},
+        {"member": "Anthony Naranjo", "pick": "Bucky Irving anytime TD", "odds": -150, "result": null},
+        {"member": "Cody Buckingham", "pick": "Ashton Jeanty 40+ rushing yards", "odds": -132, "result": null},
+        {"member": "Jasper Bowser", "pick": "Jaxon Smith-Njigba anytime TD", "odds": -109, "result": null}
+      ]
     }
   ]
 }
