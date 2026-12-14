@@ -128,14 +128,14 @@
 {% if worst %}
 <h2 class="page-title section">Lowball hall of fame</h2>
 <p class="intro">
-  Offers that died, ranked by how many more points the players asked for had scored that season
-  than the players offered, when the offer was sent.
+  The most one-sided trade offers that went nowhere. Each player's points so far that season
+  are in parentheses; the red number is how many more points they asked for than they offered.
 </p>
 {% for o in worst %}
 <div class="offer">
   <div class="offer-head">
     <span>Wk {{ o.week }}: <strong>{{ first(o.sender) }}</strong> → {{ first(o.recipient) }}{% if o.times > 1 %} (sent {{ o.times }}×){% endif %}</span>
-    <span class="gap">+{{ pts(o.gap) }}</span>
+    <span class="gap">+{{ pts(o.gap) }} pts</span>
   </div>
   <div class="sub">Offered: {{ players(o.gives) or 'nothing' }}</div>
   <div class="sub">For: {{ players(o.asks) }}</div>
