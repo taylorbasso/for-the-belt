@@ -106,6 +106,11 @@ uv run deploy/deploy.py                                # build, push, roll out (
 - `src/belt/transactions.py`: the Transactions tab (pickups, drops, trades, lineup and IR
   moves from ESPN's per-team season totals).
 - `src/belt/bench.py`: the Bench tab (best lineup in hindsight, lineup losses, worst week).
+- `src/belt/trades.py`: the Trades tab (current season only: points each traded player scored
+  for their new team, verdicts and roasts, dead offers, veto votes). ESPN hides who was in a
+  trade without a login, so trades are worked out from weekly roster changes minus waiver and
+  free-agent adds; offers and votes come from `espn.get_trade_activity()` (`mTransactions2`,
+  one request per week).
 - `src/belt/parlays.py`: the Parlays tab (weekly loser parlay: leg records, parlay kills). Reads
   only `src/belt/data/parlays.json`, never ESPN.
 - `specs/NNN-*/`: each feature's spec, plan, and tasks.

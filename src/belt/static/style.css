@@ -64,7 +64,7 @@ header h1.logo span {
 
 .tabs {
   display: flex;
-  gap: 16px;
+  gap: 10px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 16px;
 }
@@ -211,9 +211,52 @@ table.records tbody tr:nth-child(even) {
   font-weight: 600;
 }
 
+/* Trades tab: one block per trade, then the shame sections. */
+.trade { margin-top: 20px; }
+
+.trade h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 2px;
+  font-size: 1rem;
+}
+
+.verdict { color: var(--bad); font-size: 0.85rem; font-weight: 700; }
+.verdict.even { color: var(--muted); }
+
+.side-head {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+.side-head .total { font-weight: 700; }
+.side-head.winner .total { color: var(--accent); }
+
+.roasts {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+}
+
+.page-title.section { margin-top: 28px; }
+
+.offer {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.offer-head { display: flex; justify-content: space-between; gap: 8px; }
+.offer .gap { color: var(--bad); font-weight: 700; }
+.offer .sub { color: var(--muted); font-size: 0.8rem; }
+
 /* Wider screens have room for full-size text. */
 @media (min-width: 600px) {
   table.records { font-size: 0.95rem; }
   table.records th, table.records td { padding: 8px 6px; }
   .footnote { font-size: 0.9rem; }
+  .tabs { gap: 16px; }
 }

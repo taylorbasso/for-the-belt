@@ -1,0 +1,151 @@
+{% extends "layout.html" %}
+{% block title %}Trades{% endblock %}
+
+{% macro first(name) %}{{ name.split()[0] }}{% endmacro %}
+{% macro pts(x) %}{{ '%.1f' % x }}{% endmacro %}
+{% macro players(list) %}{% for name, p in list %}{{ name }} ({{ pts(p) }}){{ ', ' if not loop.last }}{% endfor %}{% endmacro %}
+
+{% block content %}
+{% if espn_error %}
+  {% if offers %}
+    <p class="notice">Couldn't reach ESPN. Showing trades as of {{ updated.strftime('%b %-d, %-I:%M %p') }}.</p>
+  {% else %}
+    <p class="notice">Couldn't reach ESPN. Try again later.</p>
+  {% endif %}
+{% endif %}
+
+{% if current and offers %}
+<h2 class="page-title">Who won the trade?</h2>
+<p class="intro">
+  Points each player has scored for their new team since the trade, started or benched,
+  until they left the roster. {{ current.year }} season.
+</p>
+
+{% for t in trades %}
+<section class="trade">
+  <h3>
+    Week {{ t.week }}
+    <span class="verdict{{ ' even' if t.verdict == 'Fair trade' }}">
+      {{ t.verdict }}{% if t.verdict != 'Fair trade' %} · {{ first(t.sides[0].name) }}{% endif %}
+    </span>
+  </h3>
+  {% for s in t.sides %}
+  <div class="side-head{{ ' winner' if loop.first and t.verdict != 'Fair trade' }}">
+    <span><strong>{{ s.name }}</strong> got</span>
+    <span class="total">{{ pts(s.total) }}</span>
+  </div>
+  <table class="records">
+    <tbody>
+      {% for p in s.players %}
+      <tr>
+        <td class="name">
+          {{ p.name }}
+          <div class="sub">{{ p.weeks }} wk{{ 's' if p.weeks != 1 }}{% if p.left %}, then gone{% endif %}</div>
+        </td>
+        <td>{{ pts(p.points) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+  {% if t.roasts %}
+  <ul class="roasts">
+    {% for line in t.roasts %}<li>{{ line }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% else %}
+<p>No trades yet this season.</p>
+{% endfor %}
+
+<h2 class="page-title section">Spam King</h2>
+{% set king = offers[0] %}
+{% if king.dead %}
+<div class="callout">
+  <div class="callout-label">📨 Spam King</div>
+  <p>
+    <strong>{{ king.name }}</strong> has sent {{ king.dead }} trade offers that went nowhere,
+    and made {{ king.trades }} trade{{ 's' if king.trades != 1 }}.
+  </p>
+</div>
+{% endif %}
+<table class="records">
+  <thead>
+    <tr><th class="name">Manager</th><th>Dead<br>offers</th><th>Declined</th><th>Trades</th></tr>
+  </thead>
+  <tbody>
+    {% for r in offers %}
+    <tr>
+      <td class="name">{{ r.name }}</td>
+      <td class="big">{{ r.dead }}</td>
+      <td>{{ r.declined }}</td>
+      <td>{{ r.trades }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="footnote">
+  Dead offers = offers they sent that were withdrawn or expired. Declined = offers they turned
+  down.
+</p>
+
+<h2 class="page-title section">Trade Police</h2>
+{% set cop = votes[0] if votes else None %}
+{% if cop and cop.vetoes %}
+<div class="callout">
+  <div class="callout-label">🚨 Trade Police</div>
+  <p>
+    <strong>{{ cop.name }}</strong> voted to veto {{ cop.vetoes }} trade{{ 's' if cop.vetoes != 1 }}
+    and upheld {{ cop.upholds }}.
+  </p>
+</div>
+{% endif %}
+<table class="records">
+  <thead>
+    <tr><th class="name">Manager</th><th>Vetoed</th><th>Upheld</th></tr>
+  </thead>
+  <tbody>
+    {% for r in votes %}
+    <tr>
+      <td class="name">{{ r.name }}</td>
+      <td class="big">{{ r.vetoes }}</td>
+      <td>{{ r.upholds }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% if vetoed %}
+<ul class="roasts">
+  {% for v in vetoed %}
+  <li>
+    Week {{ v.week }}: a trade {{ first(v.accepter) }} accepted, killed by
+    {% for n in v.vetoed_by %}{{ first(n) }}{{ ', ' if not loop.last }}{% endfor %}.
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if worst %}
+<h2 class="page-title section">Lowball hall of fame</h2>
+<p class="intro">
+  Offers that died, ranked by how many more points the players asked for had scored that season
+  than the players offered, when the offer was sent.
+</p>
+{% for o in worst %}
+<div class="offer">
+  <div class="offer-head">
+    <span>Wk {{ o.week }}: <strong>{{ first(o.sender) }}</strong> → {{ first(o.recipient) }}{% if o.times > 1 %} (sent {{ o.times }}×){% endif %}</span>
+    <span class="gap">+{{ pts(o.gap) }}</span>
+  </div>
+  <div class="sub">Offered: {{ players(o.gives) or 'nothing' }}</div>
+  <div class="sub">For: {{ players(o.asks) }}</div>
+</div>
+{% endfor %}
+{% endif %}
+
+<p class="footnote">
+  ESPN doesn't show who was in a trade, so trades are worked out from weekly rosters.
+  Updated {{ updated.strftime('%b %-d, %-I:%M %p') }}.
+</p>
+{% endif %}
+{% endblock %}

@@ -62,6 +62,7 @@ class Player:
     slot: int  # ESPN lineup slot the manager put them in: 20 = bench, 21 = IR
     points: float
     eligible: frozenset[int]  # lineup slots their position allows
+    id: int = 0  # ESPN player id; 0 in the past-season snapshot, which doesn't have it
 
 
 @dataclass(frozen=True)
@@ -94,6 +95,7 @@ BENCH, IR = 20, 21
 
 _cache: dict[int, Season] = {}
 _lineup_cache: dict[int, Lineups] = {}
+_trade_cache: dict[int, tuple[datetime, list[dict[str, Any]]]] = {}
 
 PAST_SEASONS = Path(__file__).parent / "data" / "past_seasons.json"
 
@@ -253,6 +255,7 @@ def fetch_lineups(season: Season) -> Lineups:
                         slot=e["lineupSlotId"],
                         points=e["playerPoolEntry"]["appliedStatTotal"],
                         eligible=frozenset(e["playerPoolEntry"]["player"]["eligibleSlots"]),
+                        id=e["playerId"],
                     )
                     for e in team["rosterForCurrentScoringPeriod"]["entries"]
                 ]
@@ -289,6 +292,33 @@ def get_lineups(seasons: list[Season]) -> tuple[list[Lineups], bool]:
         log.warning("ESPN lineup fetch failed: %s", type(exc).__name__)
         espn_error = True
     return [_lineup_cache[s.year] for s in seasons if s.year in _lineup_cache], espn_error
+
+
+def fetch_trade_activity(season: Season) -> list[dict[str, Any]]:
+    """The season's raw trade and pickup transactions, every week through the current one.
+
+    ESPN only returns transactions one scoring period at a time: about 15 requests, 8 at a time.
+    """
+    weeks = range(1, season.last_completed_week + 2)
+
+    def get_week(week: int) -> list[dict[str, Any]]:
+        data = _league_get(season.year, {"view": ["mTransactions2"], "scoringPeriodId": week})
+        return data.get("transactions", [])
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return [t for week in pool.map(get_week, weeks) for t in week]
+
+
+def get_trade_activity(season: Season) -> tuple[list[dict[str, Any]], bool]:
+    """Cached fetch_trade_activity(), and whether ESPN failed this time."""
+    cached = _trade_cache.get(season.year)
+    if cached is None or datetime.now(timezone.utc) - cached[0] > CURRENT_SEASON_MAX_AGE:
+        try:
+            _trade_cache[season.year] = (datetime.now(timezone.utc), fetch_trade_activity(season))
+        except Exception as exc:
+            log.warning("ESPN trade activity fetch failed: %s", type(exc).__name__)
+            return (cached[1] if cached else []), True
+    return _trade_cache[season.year][1], False
 
 
 def select_seasons(seasons: list[Season], choice: str | None) -> tuple[list[str], str, list[Season]]:

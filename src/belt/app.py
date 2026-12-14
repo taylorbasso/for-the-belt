@@ -14,11 +14,13 @@ def create_app() -> Flask:
     from belt.bench import bp as bench_bp
     from belt.parlays import bp as parlays_bp
     from belt.records import bp as records_bp
+    from belt.trades import bp as trades_bp
     from belt.transactions import bp as transactions_bp
 
     app.register_blueprint(records_bp)
     app.register_blueprint(transactions_bp)
     app.register_blueprint(bench_bp)
+    app.register_blueprint(trades_bp)
     app.register_blueprint(parlays_bp)
 
     @app.route("/")
