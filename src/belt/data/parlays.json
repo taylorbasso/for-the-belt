@@ -170,6 +170,23 @@
     },
     {
       "season": 2026,
+      "week": 12,
+      "lsp": "Jasper Bowser",
+      "category": "Spreads and moneylines",
+      "payout": null,
+      "legs": [
+        {"member": "Dustin Vicchrilli", "pick": "Rams -2.5", "odds": null, "result": "W"},
+        {"member": "Anthony Naranjo", "pick": "Raiders +6.5", "odds": null, "result": "W"},
+        {"member": "Jasper Bowser", "pick": "49ers +1.5", "odds": null, "result": "W"},
+        {"member": "Derek Parry", "pick": "Panthers ML", "odds": 159, "result": "W"},
+        {"member": "Colton Dyches", "pick": "Broncos -4.5", "odds": null, "result": "L"},
+        {"member": "Cody Buckingham", "pick": "West Virginia +24.5 (at Utah)", "odds": null, "result": "W"},
+        {"member": "Taylor Basso", "pick": "Commanders -6.5", "odds": null, "result": "W"},
+        {"member": "Tate hathaway", "pick": "Texans ML", "odds": -301, "result": "W"}
+      ]
+    },
+    {
+      "season": 2026,
       "week": 13,
       "lsp": "Cody Buckingham",
       "category": "College football conference champions",
