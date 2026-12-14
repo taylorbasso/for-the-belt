@@ -114,16 +114,6 @@
     {% endfor %}
   </tbody>
 </table>
-{% if vetoed %}
-<ul class="roasts">
-  {% for v in vetoed %}
-  <li>
-    Week {{ v.week }}: a trade {{ first(v.accepter) }} accepted, killed by
-    {% for n in v.vetoed_by %}{{ first(n) }}{{ ', ' if not loop.last }}{% endfor %}.
-  </li>
-  {% endfor %}
-</ul>
-{% endif %}
 
 {% if worst %}
 <h2 class="page-title section">Lowball hall of fame</h2>

@@ -83,7 +83,7 @@ offers gets a title.
 ### User Story 4 - Veto board (Priority: P3)
 
 A table of how each manager voted on accepted trades: vetoes and upholds. The manager with the
-most vetoes gets a title. Below it, the trades the league vetoed, with who voted to kill them.
+most vetoes gets a title.
 
 **Why this priority**: Tate has vetoed every trade he's voted on.
 
@@ -93,8 +93,6 @@ most vetoes gets a title. Below it, the trades the league vetoed, with who voted
 
 1. **Given** Tate voted to veto 4 trades and upheld none, **When** a member opens the tab,
    **Then** Tate shows 4 vetoes and 0 upholds, and has the title.
-2. **Given** the league vetoed two accepted trades, **When** a member opens the tab, **Then**
-   both are listed with the managers involved and who voted to veto.
 
 ---
 
@@ -165,8 +163,8 @@ in ESPN and compare the gap.
   died (withdrawn or expired), offers they declined, and trades they made, ranked by dead
   offers. The top one is titled "Spam King".
 - **FR-014**: The tab MUST show a veto board: per manager, how many accepted trades they voted
-  to veto and to uphold, ranked by vetoes. The top vetoer is titled "Trade Police". Trades the
-  league vetoed are listed with the two managers and who voted to veto.
+  to veto and to uphold, ranked by vetoes. The top vetoer is titled "Trade Police". (The LM dropped the
+  list of vetoed trades on 2026-12-13: counts only.)
 - **FR-015**: The tab MUST list up to five offers that never went through, ranked by how many
   more points the players asked for had scored that season than the players offered, as of the
   week the offer was sent. Each shows sender, recipient, both sides' players, and the gap.
@@ -205,8 +203,6 @@ in ESPN and compare the gap.
 - ESPN publicly shows the players in offers the sender withdrew or that expired, but not in
   offers the other manager declined: those only show up as a decline by that manager. So "dead
   offers" and the lopsided list cover withdrawn and expired offers, and declines are a count.
-- A vetoed trade shows who accepted it, not who proposed it, so it's listed by the accepting
-  manager and week. It counts as vetoed when it got more veto votes than uphold votes.
 - A dead offer's players are valued by their points that season before the offer's week, in
   weeks any team rostered them. Weeks they sat in free agency count as 0.
 - The labels and titles are written into the app. Changing the wording is a code change.

@@ -22,7 +22,7 @@
 ## Phase 4: User Stories 3–4 - Spam King and Trade Police (P3)
 
 - [x] T008 [US3] Offer leaderboard in `trades.py` and the template
-- [x] T009 [US4] Veto board and vetoed trades (one vote per manager per trade) in `trades.py` and the template
+- [x] T009 [US4] Veto board (one vote per manager per trade) in `trades.py` and the template
 - [x] T010 [P] Tests for vote counting and the leaderboard
 
 ## Phase 5: User Story 5 - Lowball hall of fame (P4)

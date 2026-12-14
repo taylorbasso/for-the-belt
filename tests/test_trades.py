@@ -73,22 +73,19 @@ def vote(kind, trade_id, team, at=0):
     return {"type": kind, "relatedTransactionId": trade_id, "teamId": team, "processDate": at}
 
 
-def test_votes_count_once_per_manager_and_majority_veto_kills():
+def test_votes_count_once_per_manager_per_trade():
     activity = [
-        {"type": "TRADE_ACCEPT", "relatedTransactionId": "x", "teamId": A, "scoringPeriodId": 4},
         vote("TRADE_VETO", "x", B, 1),
         vote("TRADE_VETO", "x", C, 2),
         vote("TRADE_UPHOLD", "x", C, 3),  # C voted again; the last vote counts
-        {"type": "TRADE_ACCEPT", "relatedTransactionId": "y", "teamId": B, "scoringPeriodId": 5},
         vote("TRADE_VETO", "y", C),
         vote("TRADE_VETO", "y", A),
     ]
-    board, vetoed = veto_board(activity, NAMES)
+    board = veto_board(activity, NAMES)
     # Same vetoes each; Tate's uphold ranks him lower.
     assert [(r.name, r.vetoes, r.upholds) for r in board] == [
         ("Anthony Naranjo", 1, 0), ("Cody Buckingham", 1, 0), ("Tate hathaway", 1, 1),
     ]
-    assert [(v.week, v.accepter, v.vetoed_by) for v in vetoed] == [(5, "Cody Buckingham", ["Tate hathaway", "Anthony Naranjo"])]
 
 
 def offer(sender, gives, asks, other, week, at=0):

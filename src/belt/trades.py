@@ -184,19 +184,10 @@ class VoteRow:
     upholds: int = 0
 
 
-@dataclass
-class VetoedTrade:
-    week: int
-    accepter: str
-    vetoed_by: list[str]
-    upheld_by: list[str]
+def veto_board(transactions: Transactions, names: dict[int, str]) -> list[VoteRow]:
+    """Each manager's votes on accepted trades, most vetoes first.
 
-
-def veto_board(transactions: Transactions, names: dict[int, str]) -> tuple[list[VoteRow], list[VetoedTrade]]:
-    """Each manager's votes on accepted trades, and the trades the league killed.
-
-    One vote per manager per trade (ESPN has recorded a manager voting twice). A trade with
-    more vetoes than upholds was vetoed.
+    One vote per manager per trade (ESPN has recorded a manager voting twice).
     """
     ballots: dict[str, dict[int, str]] = {}
     for t in sorted(transactions, key=lambda t: t.get("processDate") or 0):
@@ -212,18 +203,7 @@ def veto_board(transactions: Transactions, names: dict[int, str]) -> tuple[list[
                 else:
                     rows[team].upholds += 1
 
-    vetoed = []
-    for t in transactions:
-        if t.get("type") != "TRADE_ACCEPT":
-            continue
-        ballot = ballots.get(t.get("relatedTransactionId"), {})
-        no = [names.get(team, f"Team {team}") for team, vote in ballot.items() if vote == "TRADE_VETO"]
-        yes = [names.get(team, f"Team {team}") for team, vote in ballot.items() if vote == "TRADE_UPHOLD"]
-        if len(no) > len(yes):
-            vetoed.append(VetoedTrade(t["scoringPeriodId"], names.get(t["teamId"], f"Team {t['teamId']}"), no, yes))
-
-    board = sorted(rows.values(), key=lambda r: (-r.vetoes, r.upholds))
-    return board, sorted(vetoed, key=lambda v: v.week)
+    return sorted(rows.values(), key=lambda r: (-r.vetoes, r.upholds))
 
 
 @dataclass
@@ -290,7 +270,6 @@ def index() -> str:
     trades: list[Trade] = []
     offers: list[OfferRow] = []
     votes: list[VoteRow] = []
-    vetoed: list[VetoedTrade] = []
     worst: list[DeadOffer] = []
     if current:
         names = {m.team_id: m.name for m in current.managers}
@@ -304,13 +283,12 @@ def index() -> str:
             worst = lowballs(activity, rosters, names)
         if activity:
             offers = offer_board(activity, trades, names)
-            votes, vetoed = veto_board(activity, names)
+            votes = veto_board(activity, names)
     return render_template(
         "trades.html",
         trades=trades,
         offers=offers,
         votes=votes,
-        vetoed=vetoed,
         worst=worst,
         current=current,
         updated=current.fetched_at.astimezone(LEAGUE_TZ) if current else None,

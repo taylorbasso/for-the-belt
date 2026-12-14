@@ -46,10 +46,6 @@ first.
 
 `name`, `vetoes`, `upholds`. Ranked by vetoes (most first), then upholds (fewest first).
 
-### VetoedTrade
-
-`week`, `accepter` (name), `vetoed_by`, `upheld_by` (names).
-
 ### DeadOffer
 
 `week`, `sender`, `recipient`, `gives` and `asks` (lists of (name, points before that week)),
