@@ -6,7 +6,7 @@ ESPN doesn't publicly show who was in a trade, so trades are worked out from the
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from flask import Blueprint, render_template
@@ -149,7 +149,7 @@ def build_trades(rosters: Rosters, transactions: Transactions, names: dict[int, 
 
 
 def _dead_offers(transactions: Transactions) -> Transactions:
-    """Offers the sender withdrew or that expired. ESPN hides declined offers' details."""
+    """Offers the sender withdrew or that expired. ESPN shows declines only as a count."""
     return [t for t in transactions if t.get("type") == "TRADE_PROPOSAL" and t.get("status") != "EXECUTED"]
 
 
@@ -206,63 +206,6 @@ def veto_board(transactions: Transactions, names: dict[int, str]) -> list[VoteRo
     return sorted(rows.values(), key=lambda r: (-r.vetoes, r.upholds))
 
 
-@dataclass
-class DeadOffer:
-    week: int
-    sender: str
-    recipient: str
-    gives: list[tuple[str, float]]  # (player name, points that season before the offer's week)
-    asks: list[tuple[str, float]]
-    times: int = 1
-
-    @property
-    def gap(self) -> float:
-        return sum(pts for _, pts in self.asks) - sum(pts for _, pts in self.gives)
-
-
-def value_before(rosters: Rosters, pid: int, week: int) -> tuple[str, float]:
-    """A player's name and points that season before `week`, in weeks someone rostered them."""
-    name, points = "Unknown player", 0.0
-    for w, players in rosters.items():
-        if pid in players:
-            name = players[pid][1].name
-            if w < week:
-                points += players[pid][1].points
-    return name, points
-
-
-def lowballs(transactions: Transactions, rosters: Rosters, names: dict[int, str], limit: int = 5) -> list[DeadOffer]:
-    """The most lopsided dead offers: biggest points gap in the sender's favor first.
-
-    The same offer to the same manager again counts once, with `times` > 1.
-    """
-    seen: dict[tuple[Any, ...], DeadOffer] = {}
-    for t in sorted(_dead_offers(transactions), key=lambda t: t.get("proposedDate") or 0):
-        sender = t.get("teamId")
-        items = [i for i in t.get("items", []) if i.get("fromTeamId") and i.get("toTeamId")]
-        gives = sorted(i["playerId"] for i in items if i["fromTeamId"] == sender)
-        asks = sorted(i["playerId"] for i in items if i["toTeamId"] == sender)
-        others = {i["toTeamId"] for i in items if i["fromTeamId"] == sender}
-        others |= {i["fromTeamId"] for i in items if i["toTeamId"] == sender}
-        if not others:
-            continue
-        recipient = min(others)
-        key = (sender, recipient, tuple(gives), tuple(asks))
-        if key in seen:
-            seen[key].times += 1
-            continue
-        week = t.get("scoringPeriodId", 0)
-        seen[key] = DeadOffer(
-            week,
-            names.get(sender, f"Team {sender}"),
-            names.get(recipient, f"Team {recipient}"),
-            [value_before(rosters, pid, week) for pid in gives],
-            [value_before(rosters, pid, week) for pid in asks],
-        )
-    ranked = sorted((o for o in seen.values() if o.gap > 0), key=lambda o: o.gap, reverse=True)
-    return ranked[:limit]
-
-
 @bp.route("/trades")
 def index() -> str:
     seasons, espn_error = espn.get_seasons()
@@ -270,7 +213,6 @@ def index() -> str:
     trades: list[Trade] = []
     offers: list[OfferRow] = []
     votes: list[VoteRow] = []
-    worst: list[DeadOffer] = []
     if current:
         names = {m.team_id: m.name for m in current.managers}
         lineups, lineup_error = espn.get_lineups([current])
@@ -278,9 +220,7 @@ def index() -> str:
         espn_error = espn_error or lineup_error or activity_error
         # Without the pickups, every waiver claim would look like a trade.
         if lineups and activity:
-            rosters = rosters_by_week(lineups[0])
-            trades = build_trades(rosters, activity, names)
-            worst = lowballs(activity, rosters, names)
+            trades = build_trades(rosters_by_week(lineups[0]), activity, names)
         if activity:
             offers = offer_board(activity, trades, names)
             votes = veto_board(activity, names)
@@ -289,7 +229,6 @@ def index() -> str:
         trades=trades,
         offers=offers,
         votes=votes,
-        worst=worst,
         current=current,
         updated=current.fetched_at.astimezone(LEAGUE_TZ) if current else None,
         espn_error=espn_error,

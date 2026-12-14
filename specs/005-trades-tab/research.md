@@ -60,9 +60,8 @@ A traded player's points count from the trade week while they're on the receivin
 stopping at the first week they aren't. Benched means slot 20 (bench) or 21 (IR), as on the Bench
 tab.
 
-A dead offer's players are valued by their points that season in weeks before the offer's week,
-on whatever roster they were on. Weeks in free agency count 0, since the lineups only cover
-rostered players. Good enough to rank lowballs.
+(A "lowball hall of fame" valued dead offers the same way, but players picked up off free agency
+showed 0 for their earlier weeks, so the LM dropped it.)
 
 ## 4. Verdict thresholds
 

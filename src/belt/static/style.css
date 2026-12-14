@@ -243,16 +243,6 @@ table.records tbody tr:nth-child(even) {
 
 .page-title.section { margin-top: 28px; }
 
-.offer {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.9rem;
-}
-
-.offer-head { display: flex; justify-content: space-between; gap: 8px; }
-.offer .gap { color: var(--bad); font-weight: 700; }
-.offer .sub { color: var(--muted); font-size: 0.8rem; }
-
 /* Wider screens have room for full-size text. */
 @media (min-width: 600px) {
   table.records { font-size: 0.95rem; }

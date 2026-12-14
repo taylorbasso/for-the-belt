@@ -46,8 +46,3 @@ first.
 
 `name`, `vetoes`, `upholds`. Ranked by vetoes (most first), then upholds (fewest first).
 
-### DeadOffer
-
-`week`, `sender`, `recipient`, `gives` and `asks` (lists of (name, points before that week)),
-`gap` (asks − gives), `times` (identical offers from the same sender to the same manager are
-counted once with `times` > 1). Top five by `gap`, only positive gaps.

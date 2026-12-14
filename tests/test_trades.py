@@ -4,7 +4,6 @@ from belt.espn import Lineups, Player, TeamWeek
 from belt.trades import (
     build_trades,
     detect_trades,
-    lowballs,
     offer_board,
     pickups,
     rosters_by_week,
@@ -93,22 +92,6 @@ def offer(sender, gives, asks, other, week, at=0):
     items += [{"playerId": pid, "fromTeamId": other, "toTeamId": sender} for pid in asks]
     return {"type": "TRADE_PROPOSAL", "status": "CANCELED", "teamId": sender, "scoringPeriodId": week,
             "proposedDate": at, "items": items}
-
-
-def test_lowballs_rank_by_points_gap_and_collapse_repeats():
-    r = rosters({
-        1: {A: [p(10, 2)], B: [p(20, 30), p(21, 10)]},
-        2: {A: [p(10, 2)], B: [p(20, 30), p(21, 10)]},
-    })
-    activity = [
-        offer(A, [10], [20], B, 3, 1),
-        offer(A, [10], [20], B, 3, 2),
-        offer(A, [10], [21], B, 3, 3),
-        offer(B, [21], [10], A, 3, 4),  # B would give more than it gets: not a lowball
-    ]
-    worst = lowballs(activity, r, NAMES)
-    assert [(o.asks[0][0], o.gap, o.times) for o in worst] == [("P20", 56, 2), ("P21", 16, 1)]
-    assert worst[0].gives == [("P10", 4)]
 
 
 def test_offer_board_counts_dead_offers_declines_and_trades():

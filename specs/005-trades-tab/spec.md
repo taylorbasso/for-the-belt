@@ -96,25 +96,6 @@ most vetoes gets a title.
 
 ---
 
-### User Story 5 - Offers that died (Priority: P4)
-
-The five most lopsided trade offers that never went through: who sent them, to whom, the
-players offered and asked for, and how many more points the asked-for players had scored that
-season when the offer was sent.
-
-**Why this priority**: The lowballs are funny, but listing all ~100 dead offers is too much.
-
-**Independent Test**: For one listed offer, add up each player's points before the offer's week
-in ESPN and compare the gap.
-
-**Acceptance Scenarios**:
-
-1. **Given** some offers were withdrawn or expired, **When** a member opens the tab, **Then**
-   at most five are listed, most lopsided first, each with sender, recipient, players both
-   ways, and the points gap.
-
----
-
 ### Edge Cases
 
 - **No trades yet this season**: the tab says there have been no trades.
@@ -126,8 +107,6 @@ in ESPN and compare the gap.
 - **The same offer sent twice**: counts as two offers. That's the point.
 - **A manager votes twice on one trade**: ESPN has recorded this. Count one vote per manager
   per trade.
-- **A dead offer that's mostly a 1-for-1 swap of equal players**: it just won't rank in the
-  top five.
 
 ## Requirements *(mandatory)*
 
@@ -165,17 +144,16 @@ in ESPN and compare the gap.
 - **FR-014**: The tab MUST show a veto board: per manager, how many accepted trades they voted
   to veto and to uphold, ranked by vetoes. The top vetoer is titled "Trade Police". (The LM dropped the
   list of vetoed trades on 2026-12-13: counts only.)
-- **FR-015**: The tab MUST list up to five offers that never went through, ranked by how many
-  more points the players asked for had scored that season than the players offered, as of the
-  week the offer was sent. Each shows sender, recipient, both sides' players, and the gap.
+
+The LM also dropped the "Offers that died" section on 2026-12-13: the app only sees points for
+weeks someone rostered a player, so offered free agents showed 0.
 
 ### Key Entities
 
 - **Trade**: two managers, the week it took effect, and the players each one received.
 - **Traded player**: a player, the manager who received them, their points on that roster since
   the trade, the points of those that were benched, and the number of weeks counted.
-- **Trade offer**: sender, recipient, the players each side would give, the week sent, and
-  whether it went through.
+- **Trade offer**: an offer a manager sent that was withdrawn or expired (counted per sender).
 - **Trade vote**: a manager's veto or uphold on an accepted trade.
 
 ## Success Criteria *(mandatory)*
@@ -202,9 +180,7 @@ in ESPN and compare the gap.
 - Draft picks, which this league doesn't trade, aren't covered.
 - ESPN publicly shows the players in offers the sender withdrew or that expired, but not in
   offers the other manager declined: those only show up as a decline by that manager. So "dead
-  offers" and the lopsided list cover withdrawn and expired offers, and declines are a count.
-- A dead offer's players are valued by their points that season before the offer's week, in
-  weeks any team rostered them. Weeks they sat in free agency count as 0.
+  offers" are the withdrawn and expired ones, and declines are a count.
 - The labels and titles are written into the app. Changing the wording is a code change.
 - The tab shows the score so far. A trade that's still close can change as weeks finish.
 - Like the other tabs, the tab is public and needs no login.

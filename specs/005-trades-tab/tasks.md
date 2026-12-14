@@ -25,11 +25,6 @@
 - [x] T009 [US4] Veto board (one vote per manager per trade) in `trades.py` and the template
 - [x] T010 [P] Tests for vote counting and the leaderboard
 
-## Phase 5: User Story 5 - Lowball hall of fame (P4)
-
-- [x] T011 [US5] Top five dead offers by points gap, repeats collapsed, in `trades.py` and the template
-- [x] T012 [P] [US5] Tests for the ranking
-
 ## Phase 6: Polish
 
 - [x] T013 CSS for trade blocks at 375px in `src/belt/static/style.css`
